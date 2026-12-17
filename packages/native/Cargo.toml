@@ -1,0 +1,44 @@
+[package]
+name = "dove-native"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# The workspace lint table, restated in full because `workspace = true` cannot be partly overridden.
+# The one difference: this crate is the only place where `unsafe` is allowed.
+[lints.rust]
+unsafe_code = "allow"
+unused_must_use = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "forbid"
+expect_used = "deny"
+allow_attributes = "forbid"
+wildcard_enum_match_arm = "forbid"
+dbg_macro = "forbid"
+todo = "forbid"
+too_many_lines = "forbid"
+unimplemented = "forbid"
+cast_possible_truncation = "forbid"
+cast_possible_wrap = "forbid"
+cast_sign_loss = "forbid"
+cast_lossless = "warn"
+cloned_instead_of_copied = "warn"
+format_collect = "warn"
+format_push_string = "warn"
+inefficient_to_string = "warn"
+needless_pass_by_value = "warn"
+redundant_clone = "warn"
+return_self_not_must_use = "warn"
+unnecessary_wraps = "warn"
+
+[dependencies]
+objc2 = { version = "0.6.5", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSPanel", "NSResponder", "NSView", "NSWindow"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSThread"] }
+raw-window-handle = { version = "0.6.2", default-features = false, features = ["std"] }
+thiserror.workspace = true
