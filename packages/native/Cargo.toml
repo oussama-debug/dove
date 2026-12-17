@@ -7,7 +7,8 @@ publish.workspace = true
 license.workspace = true
 
 # The workspace lint table, restated in full because `workspace = true` cannot be partly overridden.
-# The one difference: this crate is the only place where `unsafe` is allowed.
+# The differences: this crate is the only place where `unsafe` is allowed, and each unsafe block
+# must say why it is sound.
 [lints.rust]
 unsafe_code = "allow"
 unused_must_use = "deny"
@@ -15,6 +16,7 @@ missing_debug_implementations = "warn"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "forbid"
 unwrap_used = "forbid"
 expect_used = "deny"
 allow_attributes = "forbid"
