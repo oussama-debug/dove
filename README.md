@@ -51,30 +51,31 @@ Measured numbers will be added once recorded runs exist.
 
 ## Build
 
-You need Bun 1.4.5, Node.js 24, rustup (it reads `rust-toolchain.toml`), `cargo-deny` and `cargo-machete`.
+You need rustup (it reads `rust-toolchain.toml`), `cargo-deny` and `cargo-machete`.
 
 ```sh
-bun install
 git config core.hooksPath .githooks
-bun run verify
-bun run verify:desktop
-cd apps/desktop && bun run app
+tools/verify.sh full
+tools/verify.sh desktop
+cargo run --release -p dove-desktop-gpui
 ```
 
-On first launch, allow Accessibility, Screen Recording and Microphone in System Settings, under Privacy and Security.
+dove reads the providers' keys from the login keychain, under the service `dev.dove.app`. Without the planner's key it does not act.
+
+On first launch, allow Accessibility, Screen Recording and Microphone in System Settings, under Privacy and Security. The menu bar icon opens each one.
 
 ## Layout
 
 ```text
-apps/desktop      the app: the island, the overlay and the native side
+apps/desktop-gpui the app: the island, the overlay, and the engine behind them
 packages/agent    one request from start to end
 packages/contract types shared by the engine and the interface
 packages/eyes     windows and frames, at every moment
 packages/mac      everything that touches macOS
 packages/models   provider adapters
+packages/native   window calls the UI framework does not offer
 packages/runtime  lanes that hear, think and act at once
 packages/tools    the actions a planner may call
-packages/ui       interface components
 ```
 
 ## Contributing
