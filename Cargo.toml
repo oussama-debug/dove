@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["apps/desktop/src-tauri", "packages/agent", "packages/contract", "packages/eyes", "packages/mac", "packages/models", "packages/native", "packages/runtime", "packages/tools"]
+members = ["apps/desktop/src-tauri", "apps/desktop-gpui", "packages/agent", "packages/contract", "packages/eyes", "packages/mac", "packages/models", "packages/native", "packages/runtime", "packages/tools"]
 
 [workspace.package]
 edition = "2024"
