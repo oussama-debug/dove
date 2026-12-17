@@ -3,8 +3,6 @@
 mod hotkey;
 mod tray;
 
-use std::time::Instant;
-
 use futures::StreamExt as _;
 use futures::channel::mpsc::{self, UnboundedSender};
 use gpui::App;
@@ -14,10 +12,7 @@ use crate::overlay;
 
 #[derive(Debug)]
 pub enum Command {
-    /// Show the island; `pressed` is when the key or menu item was pressed.
-    Show {
-        pressed: Instant,
-    },
+    Show,
     Quit,
 }
 
@@ -26,9 +21,9 @@ fn send(commands: &UnboundedSender<Command>, command: Command) {
     commands.unbounded_send(command).ok();
 }
 
-pub fn start(launched: Instant, cx: &mut App) -> anyhow::Result<()> {
+pub fn start(cx: &mut App) -> anyhow::Result<()> {
     island::bind_keys(cx);
-    overlay::follow(launched, cx);
+    overlay::follow(cx);
     let (commands, mut heard) = mpsc::unbounded();
     let tray = tray::build(UnboundedSender::clone(&commands))?;
     let hotkeys = hotkey::register(commands)?;
@@ -44,9 +39,9 @@ pub fn start(launched: Instant, cx: &mut App) -> anyhow::Result<()> {
         };
         while let Some(command) = heard.next().await {
             match command {
-                Command::Show { pressed } => {
+                Command::Show => {
                     let shown = cx.update(|cx| {
-                        island.update(cx, |island, window, cx| island.show(pressed, window, cx))
+                        island.update(cx, |island, window, cx| island.show(window, cx))
                     });
                     if let Err(error) = shown {
                         eprintln!("the island is gone: {error:#}");

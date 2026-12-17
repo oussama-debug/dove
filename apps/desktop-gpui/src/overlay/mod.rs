@@ -1,10 +1,10 @@
 //! A transparent, click-through layer over each display, drawing a moving test pattern at the
-//! display's refresh rate and reporting how evenly its frames came.
+//! display's refresh rate.
 
 mod displays;
-mod pace;
+mod pattern;
 
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use anyhow::Context as _;
 use dove_native::{Panel, Role};
@@ -15,64 +15,21 @@ use gpui::{
     WindowBackgroundAppearance, WindowBounds, WindowKind, WindowOptions, div, prelude::*, px, rgba,
 };
 
-use crate::overlay::pace::{Report, sweep};
+use crate::overlay::pattern::sweep;
 
 /// Points per second the bar travels.
 const SPEED: f32 = 900.;
 const BAR: f32 = 24.;
-const REPORT_EVERY: Duration = Duration::from_secs(10);
-const SIXTY_HZ: Duration = Duration::from_micros(16_667);
 
 struct Overlay {
-    display: u64,
     started: Instant,
-    launched: Option<Instant>,
-    last: Option<Instant>,
-    intervals: Vec<Duration>,
-    reported: Instant,
-}
-
-impl Overlay {
-    fn measure(&mut self, now: Instant, window: &mut gpui::Window, cx: &App) {
-        if let Some(launched) = self.launched.take() {
-            let display = self.display;
-            window.on_next_frame(move |_, _| {
-                eprintln!(
-                    "overlay on display {display}: first frame {:.1} ms after launch",
-                    launched.elapsed().as_secs_f64() * 1e3
-                );
-            });
-        }
-        if let Some(last) = self.last.replace(now) {
-            self.intervals.push(now - last);
-        }
-        if now - self.reported < REPORT_EVERY {
-            return;
-        }
-        let refresh = window.refresh_interval(cx).unwrap_or(SIXTY_HZ);
-        if let Some(report) = Report::of(&mut self.intervals, refresh) {
-            eprintln!(
-                "overlay on display {}: {} frames, median {:.2} ms, p99 {:.2} ms, {:.2}% late, refresh {:.2} ms",
-                self.display,
-                report.frames,
-                report.median.as_secs_f64() * 1e3,
-                report.p99.as_secs_f64() * 1e3,
-                report.late_share() * 100.,
-                refresh.as_secs_f64() * 1e3,
-            );
-        }
-        self.intervals.clear();
-        self.reported = now;
-    }
 }
 
 impl Render for Overlay {
-    fn render(&mut self, window: &mut gpui::Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let now = Instant::now();
-        self.measure(now, window, cx);
+    fn render(&mut self, window: &mut gpui::Window, _: &mut Context<Self>) -> impl IntoElement {
         window.request_animation_frame();
         let width = f32::from(window.viewport_size().width) - BAR;
-        let left = sweep(now - self.started, width, SPEED);
+        let left = sweep(self.started.elapsed(), width, SPEED);
         div().size_full().child(
             div()
                 .absolute()
@@ -86,7 +43,7 @@ impl Render for Overlay {
 }
 
 /// Keeps one overlay on each display for as long as the app runs.
-pub fn follow(launched: Instant, cx: &mut App) {
+pub fn follow(cx: &mut App) {
     let (changes, mut heard) = mpsc::unbounded();
     cx.observe_displays(move |event, _| {
         let changed = if let DisplayEvent::Changed { id, .. } = event {
@@ -100,21 +57,15 @@ pub fn follow(launched: Instant, cx: &mut App) {
     .detach();
     cx.spawn(async move |cx| {
         let mut open = Vec::new();
-        let mut launched = Some(launched);
-        sync(&mut open, None, &mut launched, cx).await;
+        sync(&mut open, None, cx).await;
         while let Some(changed) = heard.next().await {
-            sync(&mut open, changed, &mut launched, cx).await;
+            sync(&mut open, changed, cx).await;
         }
     })
     .detach();
 }
 
-async fn sync(
-    open: &mut Vec<(u64, AnyWindowHandle)>,
-    changed: Option<u64>,
-    launched: &mut Option<Instant>,
-    cx: &mut AsyncApp,
-) {
+async fn sync(open: &mut Vec<(u64, AnyWindowHandle)>, changed: Option<u64>, cx: &mut AsyncApp) {
     let present: Vec<u64> = cx.update(|cx| {
         cx.displays()
             .iter()
@@ -131,18 +82,14 @@ async fn sync(
         }
     }
     for id in plan.open {
-        match open_one(id, launched.take(), cx).await {
+        match open_one(id, cx).await {
             Ok(window) => open.push((id, window)),
             Err(error) => eprintln!("no overlay on display {id}: {error:#}"),
         }
     }
 }
 
-async fn open_one(
-    id: u64,
-    launched: Option<Instant>,
-    cx: &mut AsyncApp,
-) -> anyhow::Result<AnyWindowHandle> {
+async fn open_one(id: u64, cx: &mut AsyncApp) -> anyhow::Result<AnyWindowHandle> {
     let display = cx
         .update(|cx| cx.find_display(DisplayId::new(id)))
         .context("the display is gone")?;
@@ -162,18 +109,7 @@ async fn open_one(
     };
     let started = Instant::now();
     let window = cx
-        .update(|cx| {
-            cx.open_window(options, move |_, cx| {
-                cx.new(|_| Overlay {
-                    display: id,
-                    started,
-                    launched,
-                    last: None,
-                    intervals: Vec::new(),
-                    reported: started,
-                })
-            })
-        })
+        .update(|cx| cx.open_window(options, move |_, cx| cx.new(|_| Overlay { started })))
         .await?;
     cx.update(|cx| {
         window.update(cx, |_, window, _| {

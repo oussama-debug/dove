@@ -1,7 +1,5 @@
 //! Option-Space shows the island from any app, with no Accessibility permission.
 
-use std::time::Instant;
-
 use anyhow::Context as _;
 use futures::channel::mpsc::UnboundedSender;
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
@@ -18,9 +16,8 @@ pub fn register(commands: UnboundedSender<Command>) -> anyhow::Result<GlobalHotK
         .context("Option-Space is taken by another app")?;
     let id = hotkey.id();
     GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
-        let pressed = Instant::now();
         if shows(event, id) {
-            send(&commands, Command::Show { pressed });
+            send(&commands, Command::Show);
         }
     }));
     Ok(manager)

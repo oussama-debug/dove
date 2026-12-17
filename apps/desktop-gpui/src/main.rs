@@ -5,13 +5,10 @@ mod island;
 mod overlay;
 mod shell;
 
-use std::time::Instant;
-
 use anyhow::Context as _;
 use gpui::{App, QuitMode, WindowingRequest};
 
 fn main() -> anyhow::Result<()> {
-    let launched = Instant::now();
     dove_native::prepare_text_input().context("preparing text input")?;
     // On macOS, "headless" only selects the accessory policy before launch: no Dock icon and no
     // menu bar, while windows still draw.
@@ -19,7 +16,7 @@ fn main() -> anyhow::Result<()> {
         .with_windowing(WindowingRequest::Headless)
         .with_quit_mode(QuitMode::Explicit)
         .run(move |cx: &mut App| {
-            if let Err(error) = shell::start(launched, cx) {
+            if let Err(error) = shell::start(cx) {
                 eprintln!("dove could not start: {error:#}");
                 cx.quit();
             }

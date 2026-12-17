@@ -1,7 +1,6 @@
 //! The icon by the clock: a plain ring drawn as a template image, with Open and Quit.
 
 use std::sync::Arc;
-use std::time::Instant;
 
 use anyhow::Context as _;
 use futures::channel::mpsc::UnboundedSender;
@@ -23,12 +22,7 @@ pub fn build(commands: UnboundedSender<Command>) -> anyhow::Result<TrayIcon> {
     let (open_id, quit_id) = (MenuId::clone(open.id()), MenuId::clone(quit.id()));
     MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
         if event.id == open_id {
-            send(
-                &commands,
-                Command::Show {
-                    pressed: Instant::now(),
-                },
-            );
+            send(&commands, Command::Show);
         } else if event.id == quit_id {
             send(&commands, Command::Quit);
         }

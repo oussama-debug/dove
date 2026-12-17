@@ -4,8 +4,6 @@
 mod draft;
 mod field;
 
-use std::time::Instant;
-
 use anyhow::Context as _;
 use dove_native::{Panel, Role};
 use gpui::{
@@ -69,20 +67,13 @@ impl Island {
         Ok(island)
     }
 
-    /// Brings the island up with the keyboard in its field, and reports how long after the
-    /// key press its first frame was drawn.
-    pub fn show(&mut self, pressed: Instant, window: &mut gpui::Window, cx: &mut Context<Self>) {
+    /// Brings the island up with the keyboard in its field.
+    pub fn show(&mut self, window: &mut gpui::Window, cx: &mut Context<Self>) {
         let Some(panel) = self.panel.as_ref() else {
             return;
         };
         panel.show(true);
         window.focus(&self.field.focus_handle(cx), cx);
-        window.on_next_frame(move |_, _| {
-            eprintln!(
-                "island drawn {:.2} ms after the key press",
-                pressed.elapsed().as_secs_f64() * 1e3
-            );
-        });
         cx.notify();
     }
 
