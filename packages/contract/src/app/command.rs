@@ -1,13 +1,12 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::run::Consequence;
 use crate::value::{ApiKey, App, KeyChord, ProviderId, RunId, ShortText};
 use crate::{ParseError, trimmed_within};
 
-#[derive(Debug, Deserialize, Type)]
+#[derive(Debug, Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AppCommand {
     Permissions {},
@@ -49,7 +48,7 @@ pub enum AppCommand {
     DeleteAllRuns {},
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Permission {
     ScreenRecording,
@@ -59,7 +58,7 @@ pub enum Permission {
     SpeechRecognition,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Mode {
     Fast,
@@ -67,7 +66,7 @@ pub enum Mode {
     Careful,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub provider: ProviderId,
@@ -79,7 +78,7 @@ pub struct Settings {
     pub shortcut: KeyChord,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rgb {
     pub red: u8,
@@ -87,7 +86,7 @@ pub struct Rgb {
     pub blue: u8,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rules {
     pub excluded_apps: Vec<App>,
@@ -106,9 +105,8 @@ pub struct Rules {
     pub acts: Acts,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "BTreeMap<ShortText, Vec<AskWord>>")]
-#[specta(type = BTreeMap<ShortText, Vec<AskWord>>)]
 pub struct AskWords(BTreeMap<ShortText, Vec<AskWord>>);
 
 impl AskWords {
@@ -129,7 +127,7 @@ impl TryFrom<BTreeMap<ShortText, Vec<AskWord>>> for AskWords {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AskWord {
     /// Folded as a label is: lowercase, no accents, words joined by one space.
@@ -138,7 +136,7 @@ pub struct AskWord {
 }
 
 /// Every kind of act goes unasked by default: the person may set a kind to ask first or never.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Acts {
     /// Scrolling.
@@ -165,7 +163,7 @@ pub struct Acts {
     pub unreadable_button: FreeChoice,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FreeChoice {
     Allow,
@@ -173,9 +171,8 @@ pub enum FreeChoice {
     Never,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "u8", into = "u8")]
-#[specta(type = u8)]
 pub enum PageSize {
     Ten,
     Twenty,
@@ -205,9 +202,8 @@ impl From<PageSize> for u8 {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct HistoryQuery(String);
 
 impl HistoryQuery {

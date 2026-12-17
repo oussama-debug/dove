@@ -1,12 +1,11 @@
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::ParseError;
 use crate::app::{HistoryQuery, Mode, PageSize, Permission, Rules, Settings};
 use crate::run::{Action, Failure, Instruction, Settlement};
 use crate::value::{App, HttpsAddress, KeyEnding, ProviderId, RunId, ShortText, StepId};
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AppEvent {
     PermissionChanged {
@@ -37,7 +36,7 @@ pub enum AppEvent {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PermissionStatus {
     NotAsked,
@@ -48,7 +47,7 @@ pub enum PermissionStatus {
     OnButRefused,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Provider {
     pub id: ProviderId,
@@ -59,21 +58,21 @@ pub struct Provider {
     pub live_voice: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ModeOffer {
     pub mode: Mode,
     pub model: ShortText,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Retention {
     pub text: ShortText,
     pub address: HttpsAddress,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum KeyState {
     NotNeeded {},
@@ -84,9 +83,8 @@ pub enum KeyState {
     Refused { ends_in: KeyEnding, at_unix_s: u32 },
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<ModeOffer>")]
-#[specta(type = Vec<ModeOffer>)]
 pub struct Modes(Vec<ModeOffer>);
 
 impl TryFrom<Vec<ModeOffer>> for Modes {
@@ -108,7 +106,7 @@ impl TryFrom<Vec<ModeOffer>> for Modes {
 }
 
 /// Each run file is read on its own; one that fails is listed in `unreadable` and the rest still load.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HistoryPage {
     pub query: Option<HistoryQuery>,
@@ -119,14 +117,14 @@ pub struct HistoryPage {
     pub unreadable: Vec<UnreadableRun>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UnreadableRun {
     pub run: RunId,
     pub started_at_unix_s: u32,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunSummary {
     pub run: RunId,
@@ -138,7 +136,7 @@ pub struct RunSummary {
     pub app: Option<App>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum RunOutcome {
     Completed { checked: bool },
@@ -147,7 +145,7 @@ pub enum RunOutcome {
     ResultUnknown {},
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunDetail {
     pub summary: RunSummary,
@@ -155,7 +153,7 @@ pub struct RunDetail {
 }
 
 /// Kept in history, so it holds no typed text and no labels around a target.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StepRecord {
     pub step: StepId,
@@ -167,7 +165,7 @@ pub struct StepRecord {
     pub added_words: Option<Instruction>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum StepOutcome {
     Done,
@@ -175,7 +173,7 @@ pub enum StepOutcome {
     Unknown,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AppFailure {
     KeyNotSaved { provider: ProviderId },

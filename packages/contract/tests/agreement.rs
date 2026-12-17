@@ -1,5 +1,4 @@
-//! Each rule the contract states, with one value it accepts and one it refuses. `agreement.test.ts`
-//! holds the same tests in the same order for the Zod schemas, so a rule read differently shows side by side.
+//! Each rule the contract states, with one value it accepts and one it refuses.
 
 use dove_contract::app::{AppCommand, AppEvent, HistoryQuery};
 use dove_contract::run::{Instruction, RunEvent};

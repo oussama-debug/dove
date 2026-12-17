@@ -1,14 +1,12 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zeroize::Zeroizing;
 
 use crate::{ParseError, is_blank};
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct ApiKey(Zeroizing<String>);
 
 impl ApiKey {
@@ -41,9 +39,8 @@ impl TryFrom<String> for ApiKey {
 }
 
 /// Shown live so the person can consent to the exact text; never write it to history or logs.
-#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct ConsentText(String);
 
 impl fmt::Debug for ConsentText {
@@ -65,9 +62,8 @@ impl TryFrom<String> for ConsentText {
 }
 
 /// The last four characters of a saved key, for display only.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct KeyEnding(String);
 
 impl TryFrom<String> for KeyEnding {

@@ -13,9 +13,6 @@ data-encoding = { version = "2.11.0", default-features = false, features = ["all
 anyhow = { version = "1.0.105", default-features = false, features = ["std"] }
 serde = { version = "1.0.230", default-features = false, features = ["std", "derive"] }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
-specta = { version = "=2.0.0-rc.29", default-features = false, features = ["derive", "std", "uuid1"] }
-specta-serde = { version = "=0.0.16", default-features = false }
-specta-typescript = { version = "=0.0.16", default-features = false }
 rustls = { version = "0.23.37", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12"] }
 rustls-native-certs = { version = "0.8.5", default-features = false }
 thiserror = { version = "2.0.21", default-features = false, features = ["std"] }

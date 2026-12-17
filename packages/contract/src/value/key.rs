@@ -1,9 +1,8 @@
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
-use specta::Type;
 
 use crate::ParseError;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Modifiers {
     pub command: bool,
@@ -12,11 +11,10 @@ pub struct Modifiers {
     pub shift: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct KeyChord {
     #[serde(deserialize_with = "command_option_or_control")]
-    #[specta(type = Modifiers)]
     pub modifiers: Modifiers,
     pub key: Key,
 }
@@ -30,7 +28,7 @@ fn command_option_or_control<'de, D: Deserializer<'de>>(input: D) -> Result<Modi
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NamedKey {
     Return,
@@ -89,9 +87,8 @@ impl NamedKey {
 }
 
 /// One key: a character, or a named key. On the wire it is the character or the snake_case name.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
-#[specta(type = String)]
 pub struct Key(KeyKind);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

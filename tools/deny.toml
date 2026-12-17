@@ -9,22 +9,13 @@ yanked = "deny"
 allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
 confidence-threshold = 0.93
 private = { ignore = true }
-# Each Tauri exception below comes with the desktop app's Tauri shell and is used unmodified, so the copyleft
-# terms of MPL-2.0 (file-level) ask nothing of our own code.
+# Each exception below is used unmodified, so the copyleft terms of MPL-2.0 (file-level) ask nothing of our
+# own code, and the others only ask that notices are kept.
 exceptions = [
-  # Tauri reads and rewrites the pages' HTML (to add its content security policy) with dom_query and these.
-  { crate = "cssparser", allow = ["MPL-2.0"] },
-  { crate = "cssparser-macros", allow = ["MPL-2.0"] },
-  { crate = "dtoa-short", allow = ["MPL-2.0"] },
-  { crate = "selectors", allow = ["MPL-2.0"] },
-  # dom_query hashes with foldhash.
+  # The native shell's accessibility layer hashes with foldhash.
   { crate = "foldhash", allow = ["Zlib"] },
-  # Tauri finds the app's folders with dirs, which uses option-ext.
+  # The native shell's font loader finds the system's folders with dirs, which uses option-ext.
   { crate = "option-ext", allow = ["MPL-2.0"] },
-  # Tauri compresses the bundled pages with brotli at build time.
-  { crate = "brotli", allow = ["BSD-3-Clause"] },
-  { crate = "alloc-no-stdlib", allow = ["BSD-3-Clause"] },
-  { crate = "alloc-stdlib", allow = ["BSD-3-Clause"] },
   # The model adapter's TLS: rustls with aws-lc-rs, used unmodified; ISC and BSD-3-Clause only ask that
   # their notices are kept.
   { crate = "aws-lc-rs", allow = ["ISC"] },
@@ -50,15 +41,11 @@ multiple-versions = "deny"
 wildcards = "deny"
 allow-wildcard-paths = true
 skip = [
-  { crate = "base64@0.21.7", reason = "swift-rs 1.0.9, which the panel library builds on, still uses base64 0.21; Tauri uses 0.23" },
-  { crate = "getrandom@0.3.4", reason = "tauri 2.13.1 still uses getrandom 0.3; uuid in the contract uses 0.4" },
-  { crate = "indexmap@1.9.3", reason = "schemars 0.8, which Tauri uses for its config schema, still uses indexmap 1; plist and toml_edit use 2" },
-  { crate = "hashbrown@0.12.3", reason = "the hash table under indexmap 1, for schemars 0.8 in Tauri" },
-  { crate = "keyboard-types@0.7.0", reason = "global-hotkey 0.8, under the shortcut plugin, still uses keyboard-types 0.7; Tauri's menus (muda) use 0.8" },
-  { crate = "miniz_oxide@0.8.9", reason = "png 0.18, which decodes the menu bar icon, still uses miniz_oxide 0.8; flate2 uses 0.9" },
-  { crate = "syn@2.0.119", reason = "specta-macros 2.0.0-rc.29 still builds on syn 2 while serde and thiserror use syn 3; both are build-time only" },
+  { crate = "getrandom@0.3.4", reason = "the native shell's UI framework still uses getrandom 0.3; the build tools under it use 0.4" },
+  { crate = "keyboard-types@0.7.0", reason = "global-hotkey 0.8, for the native shell's hotkey, still uses keyboard-types 0.7; the tray menu (muda) uses 0.8" },
+  { crate = "miniz_oxide@0.8.9", reason = "exr, under the Mac crate's image decoding, still uses miniz_oxide 0.8; flate2 uses 0.9" },
+  { crate = "syn@2.0.119", reason = "cbindgen 0.28, which writes the native shell's shader header, still builds on syn 2 while serde and thiserror use syn 3; both are build-time only" },
   { crate = "core-graphics@0.24.0", reason = "the native shell's text stack (core-text 21 and its font loader) still uses core-graphics 0.24; the Mac crate uses 0.25" },
-  { crate = "dirs@6.0.0", reason = "the native shell's font loader uses dirs 6; Tauri uses 7" },
   { crate = "hashbrown@0.16.1", reason = "accesskit 0.26, the native shell's accessibility layer, uses hashbrown 0.16; indexmap uses 0.17" },
   { crate = "heck@0.4.1", reason = "cbindgen 0.28, which writes the native shell's shader header at build time, uses heck 0.4; build-time only" },
   { crate = "objc2@0.5.3", reason = "accesskit_macos 0.26, under the native shell, still uses objc2 0.5; everything else uses 0.6" },
@@ -66,14 +53,7 @@ skip = [
   { crate = "objc2-foundation@0.2.2", reason = "accesskit_macos 0.26 still uses objc2-foundation 0.2; everything else uses 0.3" },
   { crate = "rand@0.9.5", reason = "the native shell's UI framework uses rand 0.9; the rest of the workspace uses 0.10" },
   { crate = "rand_core@0.9.5", reason = "the core of rand 0.9, for the native shell's UI framework" },
-  { crate = "schemars@1.2.3", reason = "the native shell's UI framework uses schemars 1 while Tauri's config schema uses 0.8" },
-  { crate = "schemars_derive@1.2.3", reason = "the derive macros of schemars 1, for the native shell's UI framework" },
-  { crate = "serde_derive_internals@0.30.0", reason = "schemars_derive 1 uses serde_derive_internals 0.30 while schemars_derive 0.8 uses 0.29; build-time only" },
   { crate = "spin@0.9.9", reason = "flume, under the native shell's task scheduler, uses spin 0.9 while the UI framework itself uses 0.10" },
-  { crate = "toml@0.8.23", reason = "cbindgen 0.28 reads its config with toml 0.8; Tauri uses toml 1; build-time only" },
-  { crate = "toml_datetime@0.6.11", reason = "part of toml 0.8, for cbindgen at build time" },
-  { crate = "serde_spanned@0.6.9", reason = "part of toml 0.8, for cbindgen at build time" },
-  { crate = "winnow@0.7.15", reason = "toml_edit 0.22, under toml 0.8 for cbindgen at build time, uses winnow 0.7" },
   { crate = "doom-fish-utils@0.4.3", reason = "screencapturekit 12.0.2 pins apple-metal below 0.11, which still uses 0.4 while apple-cf, axuielement and speech use 0.5; no published screencapturekit uses apple-metal 0.11 yet" },
 ]
 

@@ -1,10 +1,9 @@
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::value::{ApprovalId, QuestionId, RunId, StepId};
 use crate::{ParseError, trimmed_within};
 
-#[derive(Debug, Deserialize, Type)]
+#[derive(Debug, Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 pub enum RunCommand {
     Start {
@@ -53,14 +52,14 @@ pub enum RunCommand {
     },
 }
 
-#[derive(Debug, Deserialize, Type)]
+#[derive(Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Answer {
     Choice { index: u8 },
     Words { words: Instruction },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Type)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UnknownAnswer {
     Happened,
@@ -68,9 +67,8 @@ pub enum UnknownAnswer {
     StopRun,
 }
 
-#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct Instruction(String);
 
 /// The person's words, so only their size is shown.
