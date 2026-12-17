@@ -1,10 +1,26 @@
-<p align="center"><img src=".github/dove.png" width="160" alt=""></p>
+<p align="center"><img src=".github/dove.png" width="120" alt=""></p>
 
-# dove
+<h1 align="center">dove</h1>
 
-A desktop agent for macOS. Say or type what you want, and it does it in the apps you already use.
+<p align="center">A desktop agent for macOS. Say or type what you want, and it does it in the apps you already use.</p>
 
-Early development. Nothing is ready to install yet.
+<p align="center">Early development. Nothing is ready to install yet.</p>
+
+<p align="center"><img src=".github/preview.png" alt="dove writing a reply in a mail app: the island at the top of the screen says what it is doing, and its own pointer carries the plan as a short checklist"></p>
+
+## What you see
+
+These pictures show the interface as designed. The app is being built toward them.
+
+**The island.** A glass mark and a small pill sit at the top centre of the screen. One word or one line says what dove is doing, and the stop button is always there. Esc twice stops everything.
+
+<p align="center"><img src=".github/island.png" alt="The island in eight states: waking, listening, hearing, working, several tasks at once, asking, done, and typing"></p>
+
+**The pointer.** dove draws its own violet pointer, so you always see where it is working, with its plan beside it. Move your mouse or type, and it pauses.
+
+**Lanes.** Ask for the next thing while the last one runs. One task works in front, up to three more run in the background without touching your pointer, and the rest wait in a queue.
+
+<p align="center"><img src=".github/lanes.png" alt="Three tasks running at once in a list under the island, with a finished task card on the right"></p>
 
 ## How it works
 
