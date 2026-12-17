@@ -1,11 +1,9 @@
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::{ParseError, trimmed_within};
 
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Type)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct ShortText(String);
 
 impl ShortText {
@@ -24,9 +22,8 @@ impl TryFrom<String> for ShortText {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<ShortText>")]
-#[specta(type = Vec<ShortText>)]
 pub struct Around(Vec<ShortText>);
 
 impl Around {
@@ -51,9 +48,8 @@ impl TryFrom<Vec<ShortText>> for Around {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Vec<ShortText>")]
-#[specta(type = Vec<ShortText>)]
 pub struct Choices(Vec<ShortText>);
 
 impl TryFrom<Vec<ShortText>> for Choices {
@@ -68,9 +64,8 @@ impl TryFrom<Vec<ShortText>> for Choices {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "String")]
-#[specta(type = String)]
 pub struct HttpsAddress(String);
 
 impl TryFrom<String> for HttpsAddress {

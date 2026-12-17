@@ -11,7 +11,6 @@ workspace = true
 
 [dependencies]
 serde.workspace = true
-specta.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
 zeroize.workspace = true
@@ -19,8 +18,6 @@ zeroize.workspace = true
 [dev-dependencies]
 anyhow.workspace = true
 serde_json.workspace = true
-specta-serde.workspace = true
-specta-typescript.workspace = true
 
 [[test]]
 name = "agreement"
@@ -33,7 +30,3 @@ path = "tests/value/secret.rs"
 [[test]]
 name = "design"
 path = "tests/design.rs"
-
-[[test]]
-name = "bindings"
-path = "tests/bindings.rs"

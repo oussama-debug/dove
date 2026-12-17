@@ -1,0 +1,42 @@
+[package]
+name = "dove-desktop-gpui"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "dove_desktop_gpui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "dove-gpui"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+dove-contract = { path = "../../packages/contract" }
+dove-eyes = { path = "../../packages/eyes" }
+dove-mac = { path = "../../packages/mac" }
+dove-models = { path = "../../packages/models" }
+dove-native = { path = "../../packages/native" }
+dove-runtime = { path = "../../packages/runtime" }
+dove-tools = { path = "../../packages/tools" }
+anyhow.workspace = true
+futures = { version = "0.3.34", default-features = false, features = ["std"] }
+global-hotkey = { version = "=0.8.0", default-features = false }
+gpui = { version = "=0.3.0", default-features = false, features = ["font-kit"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+security-framework = { version = "3.7.0", default-features = false }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tray-icon = { version = "=0.27.0", default-features = false }
+unicode-segmentation = { version = "1.14.0", default-features = false }
+uuid.workspace = true
+
+[dev-dependencies]
+dove-agent = { path = "../../packages/agent" }
