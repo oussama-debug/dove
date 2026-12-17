@@ -1,42 +1,75 @@
-<p align="center"><img src=".github/dove.png" width="120" alt=""></p>
+<div align="center">
 
-<h1 align="center">dove</h1>
+<img src=".github/dove.png" width="96" alt="">
 
-<p align="center">A desktop agent for macOS. Say or type what you want, and it does it in the apps you already use.</p>
+<h1>dove</h1>
 
-<p align="center">Early development. Nothing is ready to install yet.</p>
+<h3>Say it. Your Mac does it.</h3>
 
-<p align="center"><img src=".github/preview.png" alt="dove writing a reply in a mail app: the island at the top of the screen says what it is doing, and its own pointer carries the plan as a short checklist"></p>
+<p>A desktop agent for macOS that works in the apps you already use.</p>
 
-## What you see
+[![License](https://img.shields.io/badge/license-Apache--2.0-000000?style=flat&colorA=000000&colorB=000000)](LICENSE)
+[![Checks](https://img.shields.io/github/actions/workflow/status/oussama-debug/dove/ci.yml?branch=main&style=flat&colorA=000000&colorB=000000&label=checks)](https://github.com/oussama-debug/dove/actions/workflows/ci.yml)
+[![macOS](https://img.shields.io/badge/macOS-26-000000?style=flat&colorA=000000&colorB=000000)](#build-from-source)
 
-These pictures show the interface as designed. The app is being built toward them.
+<p>
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#build-from-source">Build</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-**The island.** A glass mark and a small pill sit at the top centre of the screen. One word or one line says what dove is doing, and the stop button is always there. Esc twice stops everything.
+</div>
 
-<p align="center"><img src=".github/island.png" alt="The island in eight states: waking, listening, hearing, working, several tasks at once, asking, done, and typing"></p>
+<p align="center"><img src=".github/preview.png" alt="dove drafting a reply in Mail: the island under the menu bar says what it is doing, and dove's own pointer says it is not sending yet"></p>
 
-**The pointer.** dove draws its own violet pointer, so you always see where it is working, with its plan beside it. Move your mouse or type, and it pauses.
+## What is dove?
 
-**Lanes.** Ask for the next thing while the last one runs. One task works in front, up to three more run in the background without touching your pointer, and the rest wait in a queue.
+dove is a desktop agent for the Mac. You say or type what you want, and it does the work in your own apps, on the real buttons and fields, where you can watch it. It tells you what it is doing in one line, asks before anything it cannot undo, and stops the moment you say so.
 
-<p align="center"><img src=".github/lanes.png" alt="Three tasks running at once in a list under the island, with a finished task card on the right"></p>
+There is no server and no account. dove talks only to the AI providers you choose, with your own keys.
+
+> [!NOTE]
+> dove is in early development, and nothing is ready to install yet. The pictures show the interface as designed; the app is being built toward them.
+
+## Features
+
+### One line at the top of the screen
+
+The island sits under the menu bar. It listens, says what dove is doing, and asks when it needs you. The stop button is always there, and Esc twice stops everything.
+
+<p align="center"><img src=".github/island.png" alt="The island in four moments: listening, working on a reply with two more tasks behind it, asking before it sends, and done"></p>
+
+### A pointer of its own
+
+dove moves its own violet pointer, never yours, so you always see where it is about to act. Before anything final, like Send, it stops and waits for you. Move your mouse, and it pauses.
+
+<p align="center"><img src=".github/pointer.png" alt="dove's pointer resting on the Send button of a reply with the label Waiting for you, while the island asks: Send it now?"></p>
+
+### Several things at once
+
+Ask for the next thing while the last one runs. Each request gets its own lane, with its own progress and its own stop button.
+
+<p align="center"><img src=".github/lanes.png" alt="Five requests in a list under the island: three running with progress bars, one waiting for review and one done"></p>
 
 ## How it works
 
-- **Ear** turns speech into words while you talk.
-- **Eyes** read every window through the accessibility tree and keep the latest frame of each display.
-- **Mind** has three layers: a local reflex for short known commands, a quick decider, and a planner that turns a request into native actions.
-- **Hands** press, write, scroll, open apps and arrange windows, on the exact element the planner names.
-- **Guard** waits for you on actions you marked "ask first", and stops everything when you say stop.
+| Part      | What it does                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Ear**   | Turns speech into words while you talk.                                                                            |
+| **Eyes**  | Read every window through the accessibility tree and keep the latest frame of each display.                        |
+| **Mind**  | A local reflex for short known commands, a quick decider, and a planner that turns a request into native actions. |
+| **Hands** | Press, write, scroll, open apps and arrange windows, on the exact element the planner names.                       |
+| **Guard** | Waits for you on actions you marked "ask first", and stops everything when you say stop.                           |
 
-All of them run at once, so you can interrupt or correct dove at any moment.
+All five run at once, so you can interrupt or correct dove at any moment.
 
-## Principles
+## Privacy
 
-- No server and no account. Keys stay in the system keychain.
-- Any provider. A new one is an adapter in `packages/models`; nothing else changes.
+- No server and no account. Keys stay in the macOS keychain.
 - Your words, window text and frames go only to the providers you set up.
+- Any provider works. A new one is an adapter in `packages/models`, and nothing else changes.
 
 ## Targets
 
@@ -49,9 +82,13 @@ All of them run at once, so you can interrupt or correct dove at any moment.
 
 Measured numbers will be added once recorded runs exist.
 
-## Build
+## Build from source
 
-You need rustup (it reads `rust-toolchain.toml`), `cargo-deny` and `cargo-machete`.
+You need:
+
+- A Mac. dove is built and tested on macOS 26.
+- [rustup](https://rustup.rs), which installs the toolchain named in `rust-toolchain.toml`.
+- `cargo-deny` and `cargo-machete`, for the checks.
 
 ```sh
 git config core.hooksPath .githooks
@@ -64,24 +101,28 @@ dove reads the providers' keys from the login keychain, under the service `dev.d
 
 On first launch, allow Accessibility, Screen Recording and Microphone in System Settings, under Privacy and Security. The menu bar icon opens each one.
 
-## Layout
+## Project layout
 
 ```text
-apps/desktop-gpui the app: the island, the overlay, and the engine behind them
-packages/agent    one request from start to end
-packages/contract types shared by the engine and the interface
-packages/eyes     windows and frames, at every moment
-packages/mac      everything that touches macOS
-packages/models   provider adapters
-packages/native   window calls the UI framework does not offer
-packages/runtime  lanes that hear, think and act at once
-packages/tools    the actions a planner may call
+apps/desktop-gpui   the app: the island, the overlay, and the engine behind them
+packages/agent      one request from start to end
+packages/contract   types shared by the engine and the interface
+packages/eyes       windows and frames, at every moment
+packages/mac        everything that touches macOS
+packages/models     provider adapters
+packages/native     window calls the UI framework does not offer
+packages/runtime    lanes that hear, think and act at once
+packages/tools      the actions a planner may call
 ```
 
 ## Contributing
 
-Pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests are welcome. For anything bigger than a small fix, open an issue first. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the checks.
+
+## Security
+
+To report a security issue, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 ## License
 
-[Apache-2.0](LICENSE)
+dove is licensed under [Apache-2.0](LICENSE).
