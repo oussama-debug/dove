@@ -3,8 +3,6 @@ dist/
 coverage/
 .turbo/
 target/
-# Tauri writes its permission schemas here at each build.
-apps/desktop/src-tauri/gen/
 *.log
 .DS_Store
 .env

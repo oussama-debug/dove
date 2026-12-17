@@ -1,10 +1,12 @@
-//! The icon by the clock: a plain ring drawn as a template image, with Open and Quit.
+//! The icon by the clock: a plain ring drawn as a template image, with Open, each permission the
+//! engine needs, and Quit.
 
 use std::sync::Arc;
 
 use anyhow::Context as _;
+use dove_desktop_gpui::permission::{self, Asked, Asker};
 use futures::channel::mpsc::UnboundedSender;
-use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem};
+use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 
 use crate::shell::{Command, send};
@@ -15,16 +17,29 @@ const SIDE: u32 = 36;
 const OUTER: i64 = 14;
 const INNER: i64 = 10;
 
-pub fn build(commands: UnboundedSender<Command>) -> anyhow::Result<TrayIcon> {
+pub fn build(commands: UnboundedSender<Command>, asker: Arc<Asker>) -> anyhow::Result<TrayIcon> {
     let open = MenuItem::new("Open", true, None);
     let quit = MenuItem::new("Quit", true, None);
-    let menu = Menu::with_items(&[&open, &quit]).context("the tray menu")?;
+    let allow = permission::SHOWN.map(|shown| {
+        let item = MenuItem::new(format!("Allow {}", permission::name(shown)), true, None);
+        (shown, item)
+    });
+    let menu =
+        Menu::with_items(&[&open, &PredefinedMenuItem::separator()]).context("the tray menu")?;
+    for (_, item) in &allow {
+        menu.append(item).context("the tray menu")?;
+    }
+    menu.append_items(&[&PredefinedMenuItem::separator(), &quit])
+        .context("the tray menu")?;
     let (open_id, quit_id) = (MenuId::clone(open.id()), MenuId::clone(quit.id()));
+    let allow_ids = allow.map(|(shown, item)| (shown, MenuId::clone(item.id())));
     MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
         if event.id == open_id {
             send(&commands, Command::Show);
         } else if event.id == quit_id {
             send(&commands, Command::Quit);
+        } else if let Some((shown, _)) = allow_ids.iter().find(|(_, id)| *id == event.id) {
+            asker.ask(*shown, Asked::ByPerson);
         }
     })));
     let icon = Icon::from_rgba(ring(), SIDE, SIDE).context("the tray image")?;

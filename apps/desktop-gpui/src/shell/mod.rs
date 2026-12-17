@@ -3,6 +3,9 @@
 mod hotkey;
 mod tray;
 
+use std::sync::Arc;
+
+use dove_desktop_gpui::compose::{self, OnMain};
 use futures::StreamExt as _;
 use futures::channel::mpsc::{self, UnboundedSender};
 use gpui::App;
@@ -24,11 +27,12 @@ fn send(commands: &UnboundedSender<Command>, command: Command) {
 pub fn start(cx: &mut App) -> anyhow::Result<()> {
     island::bind_keys(cx);
     overlay::follow(cx);
+    let started = compose::start(on_main(cx));
     let (commands, mut heard) = mpsc::unbounded();
-    let tray = tray::build(UnboundedSender::clone(&commands))?;
+    let tray = tray::build(UnboundedSender::clone(&commands), started.asker)?;
     let hotkeys = hotkey::register(commands)?;
     cx.spawn(async move |cx| {
-        let _kept_alive = (tray, hotkeys);
+        let _kept_alive = (tray, hotkeys, started.seam);
         let island = match Island::open(cx).await {
             Ok(island) => island,
             Err(error) => {
@@ -53,4 +57,19 @@ pub fn start(cx: &mut App) -> anyhow::Result<()> {
     })
     .detach();
     Ok(())
+}
+
+/// Runs the engine's main-thread jobs, such as keyboard and window calls, on the app's own loop.
+fn on_main(cx: &mut App) -> OnMain {
+    let (jobs, mut queued) = mpsc::unbounded::<Box<dyn FnOnce() + Send>>();
+    cx.spawn(async move |_| {
+        while let Some(job) = queued.next().await {
+            job();
+        }
+    })
+    .detach();
+    // The loop lives as long as the app, so a job is only refused while quitting.
+    Arc::new(move |job| {
+        jobs.unbounded_send(job).ok();
+    })
 }
