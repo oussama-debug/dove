@@ -4,5 +4,5 @@ Closes #
 
 ## How you checked it
 
-- [ ] `bun run verify` passes
-- [ ] `bun run verify:desktop` passes, if `apps/desktop` or `packages/mac` changed
+- [ ] `tools/verify.sh full` passes
+- [ ] `tools/verify.sh desktop` passes, if `apps/desktop-gpui`, `packages/mac` or `packages/native` changed
