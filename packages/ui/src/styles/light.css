@@ -1,0 +1,937 @@
+/* The island and its light. The island is always black. Its light has one set of colours for a
+   light system and one for a dark system, and plain solid lines when the system asks for less. */
+
+.od-island {
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --grow: cubic-bezier(0.32, 0.72, 0, 1);
+  --t: 220ms;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #f5f5f7;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+}
+.od-island .anchor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.od-island .piece,
+.od-island .cp,
+.od-island .sh,
+.od-island .clip,
+.od-island .slot {
+  transition: transform var(--t) var(--grow);
+}
+
+/* the shape: copies of the largest island, each showing one corner of it */
+.od-island .piece {
+  position: absolute;
+  top: 0;
+  width: 600px;
+  height: 400px;
+  overflow: hidden;
+}
+.od-island .piece.l {
+  left: -600px;
+}
+.od-island .piece.r {
+  left: 0;
+}
+.od-island .cp {
+  position: absolute;
+  top: 0;
+  width: 448px;
+  height: 360px;
+}
+.od-island .piece.l .cp {
+  left: 376px;
+}
+.od-island .piece.r .cp {
+  left: -224px;
+}
+.od-island .bod {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  border-radius: var(--rt) var(--rt) var(--rb) var(--rb);
+}
+[data-theme='dark'] .od-island .bod,
+.od-island[data-rest] .bod {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+.od-island .sh {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 7px;
+}
+.od-island .sh.l {
+  left: -231px;
+  background: radial-gradient(circle at 0 100%, transparent 6.4px, #000 7px);
+}
+.od-island .sh.r {
+  left: 224px;
+  background: radial-gradient(circle at 100% 100%, transparent 6.4px, #000 7px);
+}
+
+/* the light: brightest where the line is brightest. The marks on the desktop share it. */
+.od-island .agent,
+.od-overlay .agent {
+  --a: #6d3bff;
+  --b: #1f8fff;
+  --hot: #5a24f0;
+  --tint: #b9a6ff;
+}
+.od-island .need,
+.od-overlay .need {
+  --a: #ff8a00;
+  --b: #ffc21a;
+  --hot: #d66f00;
+  --tint: #ffb84d;
+}
+.od-island .done,
+.od-overlay .done {
+  --a: #0cc25c;
+  --b: #3fe08c;
+  --hot: #078a40;
+  --tint: #5fe39a;
+}
+.od-island .bad,
+.od-overlay .bad {
+  --a: #f7263f;
+  --b: #ff7448;
+  --hot: #c9152c;
+  --tint: #ff8d85;
+}
+.od-island .rest,
+.od-overlay .rest {
+  --a: #8a8a93;
+  --b: #8a8a93;
+  --hot: #74747d;
+  --tint: #b4b4bb;
+}
+[data-theme='dark'] .od-island .agent,
+[data-theme='dark'] .od-overlay .agent {
+  --a: #7c4dff;
+  --b: #36a8ff;
+  --hot: #efe9ff;
+}
+[data-theme='dark'] .od-island .need,
+[data-theme='dark'] .od-overlay .need {
+  --a: #ff9500;
+  --b: #ffd02e;
+  --hot: #fff3d4;
+}
+[data-theme='dark'] .od-island .done,
+[data-theme='dark'] .od-overlay .done {
+  --a: #12d66a;
+  --b: #6dffb0;
+  --hot: #e0ffee;
+}
+[data-theme='dark'] .od-island .bad,
+[data-theme='dark'] .od-overlay .bad {
+  --a: #ff3349;
+  --b: #ff8358;
+  --hot: #ffe2e2;
+}
+[data-theme='dark'] .od-island .rest,
+[data-theme='dark'] .od-overlay .rest {
+  --a: #8f8f98;
+  --b: #8f8f98;
+  --hot: #b9b9c2;
+}
+
+.od-island .hal {
+  position: absolute;
+  inset: 0;
+  --mid: color-mix(in srgb, var(--hot) 55%, var(--a));
+}
+.od-island .hal i {
+  position: absolute;
+  display: block;
+}
+.od-island .hal .rim {
+  inset: -1.5px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 1.5px) calc(var(--rb) + 1.5px);
+  background: linear-gradient(90deg, var(--b), var(--hot) 36%, var(--hot) 64%, var(--b));
+}
+.od-island .hal .hot {
+  inset: -2.5px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 2.5px) calc(var(--rb) + 2.5px);
+  background: linear-gradient(90deg, var(--b), var(--hot) 36%, var(--hot) 64%, var(--b));
+  filter: blur(2.5px);
+  opacity: 0;
+}
+.od-island .hal .near {
+  inset: -3px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 3px) calc(var(--rb) + 3px);
+  background: linear-gradient(90deg, var(--b), var(--a) 34%, var(--a) 66%, var(--b));
+  filter: blur(4px);
+  opacity: 0.75;
+}
+.od-island .hal .far {
+  inset: -8px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 8px) calc(var(--rb) + 8px);
+  background: linear-gradient(90deg, var(--b), var(--a) 30%, var(--a) 70%, var(--b));
+  filter: blur(11px);
+  opacity: 0.22;
+  transform: translateY(4px);
+}
+.od-island .hal.need .far {
+  opacity: 0.26;
+}
+.od-island .hal.done .near {
+  opacity: 0.65;
+}
+.od-island .hal.low .near {
+  opacity: 0.4;
+}
+.od-island .hal.low .far {
+  opacity: 0.1;
+}
+[data-theme='dark'] .od-island .hal .hot {
+  opacity: 0.9;
+}
+[data-theme='dark'] .od-island .hal .near {
+  inset: -5px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 5px) calc(var(--rb) + 5px);
+  background: linear-gradient(
+    90deg,
+    var(--b),
+    var(--a) 26%,
+    var(--mid) 50%,
+    var(--a) 74%,
+    var(--b)
+  );
+  filter: blur(6px);
+  opacity: 0.9;
+}
+[data-theme='dark'] .od-island .hal .far {
+  inset: -14px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 14px) calc(var(--rb) + 14px);
+  background: linear-gradient(
+    90deg,
+    var(--b),
+    var(--a) 28%,
+    color-mix(in srgb, var(--hot) 38%, var(--a)) 50%,
+    var(--a) 72%,
+    var(--b)
+  );
+  filter: blur(18px);
+  opacity: 0.42;
+  transform: translateY(5px);
+}
+[data-theme='dark'] .od-island .hal.low .hot {
+  opacity: 0.35;
+}
+[data-theme='dark'] .od-island .hal.low .near {
+  opacity: 0.4;
+}
+[data-theme='dark'] .od-island .hal.low .far {
+  opacity: 0.18;
+}
+
+/* while it works: one still line under the island, faded at both ends */
+.od-island .hal.thin .far,
+.od-island .hal.thin .hot {
+  display: none;
+}
+.od-island .hal.thin .rim,
+.od-island .hal.thin .near,
+[data-theme='dark'] .od-island .hal.thin .near {
+  inset: auto calc(var(--rb) * 0.8) -1.5px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--b) 24%,
+    var(--a) 50%,
+    var(--b) 76%,
+    transparent
+  );
+}
+.od-island .hal.thin .near,
+[data-theme='dark'] .od-island .hal.thin .near {
+  bottom: -4px;
+  height: 4px;
+  filter: blur(3px);
+  opacity: 0.4;
+}
+/* working or waiting for the model: a slow light travels along that line */
+.od-island .hal.agent.thin .rim {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+.od-island .hal.agent.thin .rim::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, var(--tint), transparent);
+  animation: od-sweep 2200ms linear infinite;
+}
+@keyframes od-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(334%);
+  }
+}
+
+/* a failure shakes the island once */
+.od-island[data-tone='bad'] .anchor {
+  animation: od-shake 400ms ease-in-out;
+}
+@keyframes od-shake {
+  8.33% {
+    transform: translateX(-6px);
+  }
+  25% {
+    transform: translateX(6px);
+  }
+  41.67% {
+    transform: translateX(-6px);
+  }
+  58.33% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-6px);
+  }
+  91.67% {
+    transform: translateX(6px);
+  }
+}
+
+/* less transparency, more contrast, or the light turned off in Settings: a solid line */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .od-island .hal .far,
+  .od-island .hal .near,
+  .od-island .hal .hot,
+  .od-island .hal .rim::after {
+    display: none !important;
+  }
+  .od-island .hal .rim {
+    inset: -3px !important;
+    border-radius: var(--rt) var(--rt) calc(var(--rb) + 3px) calc(var(--rb) + 3px) !important;
+    background: var(--hot) !important;
+  }
+  .od-island .hal.thin .rim {
+    inset: auto var(--rb) -3px !important;
+    height: 3px !important;
+    border-radius: 1.5px !important;
+  }
+}
+[data-light='off'] .od-island .hal .far,
+[data-light='off'] .od-island .hal .near,
+[data-light='off'] .od-island .hal .hot,
+[data-light='off'] .od-island .hal .rim::after {
+  display: none;
+}
+[data-light='off'] .od-island .hal .rim {
+  inset: -3px;
+  border-radius: var(--rt) var(--rt) calc(var(--rb) + 3px) calc(var(--rb) + 3px);
+  background: var(--hot);
+}
+[data-light='off'] .od-island .hal.thin .rim {
+  inset: auto var(--rb) -3px;
+  height: 3px;
+  border-radius: 1.5px;
+}
+
+/* less motion: the same light, no travel */
+@media (prefers-reduced-motion: reduce) {
+  .od-island *,
+  .od-island *::after {
+    transition-property: opacity !important;
+    transition-duration: 160ms !important;
+    animation: none !important;
+  }
+  .od-island .b:active,
+  .od-island .stp:active {
+    transform: none !important;
+  }
+}
+
+/* the words */
+.od-island .clip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 448px;
+  height: 360px;
+}
+.od-island .c1 {
+  left: -224px;
+  overflow: hidden;
+}
+.od-island .c2 {
+  overflow: hidden;
+}
+.od-island .ct {
+  position: absolute;
+  pointer-events: auto;
+}
+.od-island .hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 37px;
+  padding: 0 16px;
+  font-weight: 500;
+}
+.od-island .flat .hd {
+  height: 28px;
+  padding: 0 14px;
+}
+.od-island .hd.run {
+  padding-right: 84px;
+}
+.od-island .flat .hd.run {
+  padding-right: 79px;
+}
+.od-island .k {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  color: var(--tint);
+  white-space: nowrap;
+}
+.od-island .k b {
+  font-weight: 600;
+}
+.od-island .k b.sheen {
+  background: linear-gradient(90deg, var(--tint) 40%, #fff 50%, var(--tint) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: od-sheen 1100ms linear infinite;
+}
+@keyframes od-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.od-island .k2 {
+  color: #a6a6ad;
+}
+.od-island .vs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: #a6a6ad;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.od-island .rw {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  margin-top: 2px;
+  padding: 0 12px 12px 16px;
+  box-sizing: content-box;
+}
+.od-island .flat .rw {
+  height: 36px;
+  margin-top: 0;
+  padding: 0 10px 8px 14px;
+}
+.od-island .say {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.od-island .say.fit {
+  flex: none;
+  mask-image: none;
+}
+.od-island .say.heard {
+  text-align: left;
+  mask-image: none;
+}
+.od-island .say.heard.over {
+  mask-image: linear-gradient(90deg, transparent, #000 24px);
+}
+.od-island .hd .say {
+  font-size: 13px;
+  line-height: 18px;
+  color: #f5f5f7;
+}
+.od-island .say s {
+  color: #a6a6ad;
+  text-decoration-thickness: 1.5px;
+}
+.od-island .q {
+  color: #a6a6ad;
+}
+.od-island .act {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.od-island .kb {
+  font-size: 12px;
+  font-weight: 500;
+  color: #b4b4bb;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.od-island .act .kb {
+  padding-right: 4px;
+}
+.od-island .b,
+.od-island .stp {
+  font-family: inherit;
+  border: 0;
+  margin: 0;
+  color: #f5f5f7;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+  transition: transform 120ms var(--out);
+}
+.od-island .b {
+  height: 32px;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.15);
+}
+.od-island .b.rd {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+  background: #f5f5f7;
+  color: #111;
+}
+.od-island .b:active,
+.od-island .stp:active {
+  transform: scale(0.97);
+}
+.od-island .b:focus-visible,
+.od-island .stp:focus-visible,
+.od-island .say input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.od-island .slot {
+  position: absolute;
+  left: -224px;
+  width: 448px;
+  display: flex;
+  justify-content: flex-end;
+}
+.od-island .stp {
+  position: relative;
+  height: 24px;
+  border-radius: 12px;
+  padding: 0 11px 0 9px;
+  background: rgba(255, 255, 255, 0.17);
+  pointer-events: auto;
+}
+.od-island .stp[hidden] {
+  display: none;
+}
+/* pressed anywhere within 28 */
+.od-island .stp::after {
+  content: '';
+  position: absolute;
+  inset: -2px -4px;
+}
+.od-island .stp svg * {
+  fill: currentColor;
+}
+.od-island .lv {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 16px;
+}
+.od-island .lv i {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--tint);
+  transition: transform 120ms var(--out);
+}
+.od-island .say input {
+  all: unset;
+  width: 100%;
+  caret-color: var(--tint);
+}
+.od-island .mark {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d8d8de;
+}
+.od-island .hover b {
+  font-weight: 600;
+}
+.od-island .flat .hover {
+  padding: 0 12px;
+  font-size: 12px;
+}
+/* at start, the glass dove floats under the island; it grows from the island and fades */
+.od-island .glass {
+  position: absolute;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  transform-origin: 50% 0;
+  opacity: 0;
+  transform: scale(0.86);
+  visibility: hidden;
+  transition:
+    opacity 320ms var(--out),
+    transform 320ms var(--out),
+    visibility 0s linear 320ms;
+}
+.od-island .glass[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition: none;
+  animation: od-glass 700ms var(--out);
+}
+@keyframes od-glass {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-island .glass {
+    transition: none !important;
+  }
+}
+.od-island .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the approval card */
+.od-island .hal {
+  transition: opacity 300ms var(--out);
+}
+.od-island:has(.go[data-holding='true']) .hal {
+  opacity: 0.25;
+}
+.od-island .v {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.od-island .v.hot {
+  color: var(--tint);
+  font-weight: 600;
+}
+.od-island .dial {
+  flex: none;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.od-island .dial .all {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+.od-island .dial .left {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1000ms linear;
+}
+.od-island .ask {
+  margin: 11px 16px 0;
+  font-size: 17px;
+  line-height: 23px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.od-island .ask .q {
+  font-weight: 500;
+}
+.od-island .ask s {
+  color: #a6a6ad;
+  text-decoration-thickness: 1.5px;
+}
+.od-island .ask.sp {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.od-island .quo {
+  margin: 10px 16px 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: #d8d8de;
+  text-wrap: pretty;
+}
+.od-island .quo.cut {
+  max-height: 63px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 40px, rgba(0, 0, 0, 0.45));
+}
+.od-island .mo {
+  display: block;
+  margin: 4px 0 0 12px;
+  height: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #f5f5f7;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+.od-island .exact {
+  margin: 11px 16px 0;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 19px;
+  color: #d0d0d6;
+  word-break: break-all;
+  font-variant-ligatures: none;
+  box-sizing: content-box;
+}
+.od-island .exact b {
+  font-weight: 600;
+  color: #fff;
+}
+.od-island .exact .cd {
+  color: var(--tint);
+  font-weight: 600;
+}
+.od-island .exact.cmd {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.od-island .exact.cut {
+  height: 57px;
+  padding-bottom: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 44px, rgba(0, 0, 0, 0.35));
+}
+.od-island .exact.all {
+  max-height: 152px;
+  overflow: auto;
+}
+.od-island .keys {
+  margin: 11px 16px 0;
+  display: flex;
+  gap: 6px;
+}
+.od-island .keys kbd {
+  font-family: inherit;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.od-island .why {
+  margin: 9px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: #b4b4bb;
+}
+.od-island .bts {
+  position: relative;
+  margin: 18px 0 0;
+  padding: 0 12px 12px;
+  display: flex;
+  gap: 8px;
+}
+.od-island .bts .b {
+  height: 40px;
+  border-radius: 16px;
+  font-size: 14px;
+  padding: 0 14px;
+  justify-content: space-between;
+  gap: 14px;
+}
+.od-island .bts .no {
+  min-width: 144px;
+  justify-content: center;
+}
+.od-island .bts.two .b {
+  flex: 1;
+  justify-content: center;
+}
+.od-island .bts .go {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #f5f5f7;
+  color: #111;
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+}
+.od-island .bts .go:active {
+  transform: none;
+}
+.od-island .bts .go .kb {
+  color: #4a4a50;
+}
+.od-island .bts .go > span {
+  position: relative;
+}
+.od-island .bts .go .fill {
+  position: absolute;
+  inset: 0;
+  background: var(--b);
+  transform: translateX(-101%);
+  transition: transform 200ms var(--out);
+}
+.od-island .bts .go[data-holding='true'] .fill {
+  transition-timing-function: linear;
+}
+/* while you hold, the light gathers on the button */
+.od-island .lite {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 164px;
+  height: 40px;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 2px var(--hot),
+    0 0 12px 3px var(--a);
+  opacity: 0;
+  transition: opacity 200ms var(--out);
+  pointer-events: none;
+  z-index: 1;
+}
+.od-island:has(.go[data-holding='true']) .lite {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+.od-island .chs {
+  margin: 12px 0 0;
+  padding: 0 12px 12px;
+  display: flex;
+  gap: 8px;
+}
+.od-island .ch {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #f5f5f7;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  transition: transform 120ms var(--out);
+}
+.od-island .ch:active {
+  transform: scale(0.97);
+}
+.od-island .ch b {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+}
+.od-island .ch span span {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: #b4b4bb;
+}
+.od-island .ch .k {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+}
+.od-island .on1 {
+  display: none;
+}
+.od-island .card:focus {
+  outline: none;
+}
+.od-island .card:focus-within .on1 {
+  display: inline;
+}
+.od-island .card:focus-within .ch .on1 {
+  display: flex;
+}
+.od-island .card:focus-within .on0 {
+  display: none;
+}
+.od-island .card:focus-within .no {
+  justify-content: space-between;
+}
+.od-island .ch:focus-visible,
+.od-island .mo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.od-island .nx {
+  position: absolute;
+  left: -200px;
+  width: 400px;
+  height: 26px;
+  border-radius: 0 0 14px 14px;
+  background: #232327;
+  color: #d8d8de;
+  font-size: 12px;
+  line-height: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/"
+cd "$staged"
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
+git init -q
+PATH="$root/node_modules/.bin:$PATH" bun run verify:fast

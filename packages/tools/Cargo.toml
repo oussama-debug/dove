@@ -1,0 +1,21 @@
+[package]
+name = "dove-tools"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dove-contract = { path = "../contract" }
+dove-runtime = { path = "../runtime" }
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

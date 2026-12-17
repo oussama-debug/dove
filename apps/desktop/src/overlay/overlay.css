@@ -1,0 +1,13 @@
+@import '@dove/ui/styles.css';
+@source '../../../../packages/ui/src';
+@source not '../../../../packages/ui/src/**/*.stories.tsx';
+
+html,
+body,
+#overlay {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}

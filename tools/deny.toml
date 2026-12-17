@@ -1,0 +1,55 @@
+[graph]
+all-features = true
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
+confidence-threshold = 0.93
+private = { ignore = true }
+# Each Tauri exception below comes with the desktop app's Tauri shell and is used unmodified, so the copyleft
+# terms of MPL-2.0 (file-level) ask nothing of our own code.
+exceptions = [
+  # Tauri reads and rewrites the pages' HTML (to add its content security policy) with dom_query and these.
+  { crate = "cssparser", allow = ["MPL-2.0"] },
+  { crate = "cssparser-macros", allow = ["MPL-2.0"] },
+  { crate = "dtoa-short", allow = ["MPL-2.0"] },
+  { crate = "selectors", allow = ["MPL-2.0"] },
+  # dom_query hashes with foldhash.
+  { crate = "foldhash", allow = ["Zlib"] },
+  # Tauri finds the app's folders with dirs, which uses option-ext.
+  { crate = "option-ext", allow = ["MPL-2.0"] },
+  # Tauri compresses the bundled pages with brotli at build time.
+  { crate = "brotli", allow = ["BSD-3-Clause"] },
+  { crate = "alloc-no-stdlib", allow = ["BSD-3-Clause"] },
+  { crate = "alloc-stdlib", allow = ["BSD-3-Clause"] },
+  # The model adapter's TLS: rustls with aws-lc-rs, used unmodified; ISC and BSD-3-Clause only ask that
+  # their notices are kept.
+  { crate = "aws-lc-rs", allow = ["ISC"] },
+  { crate = "aws-lc-sys", allow = ["ISC", "BSD-3-Clause"] },
+  { crate = "rustls-webpki", allow = ["ISC"] },
+  { crate = "untrusted", allow = ["ISC"] },
+  { crate = "subtle", allow = ["BSD-3-Clause"] },
+]
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+allow-wildcard-paths = true
+skip = [
+  { crate = "base64@0.21.7", reason = "swift-rs 1.0.9, which the panel library builds on, still uses base64 0.21; Tauri uses 0.23" },
+  { crate = "getrandom@0.3.4", reason = "tauri 2.13.1 still uses getrandom 0.3; uuid in the contract uses 0.4" },
+  { crate = "indexmap@1.9.3", reason = "schemars 0.8, which Tauri uses for its config schema, still uses indexmap 1; plist and toml_edit use 2" },
+  { crate = "hashbrown@0.12.3", reason = "the hash table under indexmap 1, for schemars 0.8 in Tauri" },
+  { crate = "keyboard-types@0.7.0", reason = "global-hotkey 0.8, under the shortcut plugin, still uses keyboard-types 0.7; Tauri's menus (muda) use 0.8" },
+  { crate = "miniz_oxide@0.8.9", reason = "png 0.18, which decodes the menu bar icon, still uses miniz_oxide 0.8; flate2 uses 0.9" },
+  { crate = "syn@2.0.119", reason = "specta-macros 2.0.0-rc.29 still builds on syn 2 while serde and thiserror use syn 3; both are build-time only" },
+  { crate = "doom-fish-utils@0.4.3", reason = "screencapturekit 12.0.2 pins apple-metal below 0.11, which still uses 0.4 while apple-cf, axuielement and speech use 0.5; no published screencapturekit uses apple-metal 0.11 yet" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

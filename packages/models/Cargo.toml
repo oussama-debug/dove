@@ -1,0 +1,27 @@
+[package]
+name = "dove-models"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+data-encoding.workspace = true
+dove-agent = { path = "../agent" }
+dove-contract = { path = "../contract" }
+dove-runtime = { path = "../runtime" }
+dove-tools = { path = "../tools" }
+rustls.workspace = true
+rustls-native-certs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tungstenite.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true

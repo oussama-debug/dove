@@ -1,0 +1,272 @@
+/* What dove draws on the desktop. Every mark lets clicks through; only transform and opacity move. */
+
+.od-overlay {
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --draw: cubic-bezier(0.33, 1, 0.68, 1);
+  /* under every line, so it reads on light and dark */
+  --edge: rgba(0, 0, 0, 0.28);
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: #f5f5f7;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+}
+.od-overlay .marks,
+.od-overlay .marks > *,
+.od-overlay .cur,
+.od-overlay .cur .at > * {
+  position: absolute;
+}
+.od-overlay .marks {
+  inset: 0;
+}
+
+/* the cursor: 24 points, its tip on the point */
+.od-overlay .cur {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+/* The pointer's tip, measured from its path's outer edge, sits on the point a press lands. */
+.od-overlay .cur .glyph,
+.od-overlay .cur .gl {
+  position: absolute;
+  left: -5.18px;
+  top: -5.18px;
+  overflow: visible;
+  fill: var(--a);
+  color: #fff;
+}
+.od-overlay .cur .glyph path,
+.od-overlay .cur .gl path {
+  fill: inherit;
+}
+.od-overlay .cur .gl {
+  left: -10.24px;
+  top: -10.24px;
+  fill: var(--a);
+  color: var(--b);
+  filter: blur(7px);
+  opacity: 0.95;
+}
+.od-overlay .press {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  border: 2px solid var(--hot);
+  box-sizing: border-box;
+  animation: od-press 600ms var(--out) forwards;
+}
+.od-overlay .tag {
+  position: absolute;
+  left: 28px;
+  top: -30px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 13px;
+  background: #000;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.od-overlay .tag.left {
+  left: auto;
+  right: 28px;
+}
+/* waiting for the person: a pause mark at its foot */
+.od-overlay .wait {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* lines round things */
+.od-overlay .rg {
+  box-sizing: border-box;
+}
+.od-overlay .rg.target,
+.od-overlay .rg.highlight {
+  box-shadow:
+    0 0 0 2px var(--hot),
+    0 0 0 3px var(--edge),
+    inset 0 0 0 1px var(--edge),
+    0 0 10px 3px color-mix(in srgb, var(--a) 74%, transparent),
+    0 0 34px 8px color-mix(in srgb, var(--b) 40%, transparent);
+}
+.od-overlay .rg.reading {
+  box-shadow:
+    0 0 0 1.5px var(--a),
+    0 0 0 2.5px var(--edge),
+    inset 0 0 0 1px var(--edge);
+}
+.od-overlay .rg.was_here,
+.od-overlay .rg.drop_here {
+  border: 2px dashed var(--hot);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    inset 0 0 0 1px var(--edge);
+}
+.od-overlay .mk {
+  background: var(--a);
+  opacity: 0.17;
+  animation: od-tint 120ms var(--out);
+}
+.od-overlay .rg.highlight {
+  animation: od-in 120ms var(--out);
+}
+.od-overlay .arrow {
+  left: 0;
+  top: 0;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.od-overlay .arrow .edge {
+  stroke-width: 5;
+}
+.od-overlay .arrow .draw {
+  stroke-dasharray: 1;
+  animation: od-draw 450ms var(--draw) backwards;
+}
+.od-overlay .arrow .head {
+  animation: od-in 90ms var(--out) 360ms backwards;
+}
+
+/* notes: up to 212 wide, out of their tip */
+.od-overlay .note {
+  width: max-content;
+  max-width: 212px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #000;
+  box-sizing: border-box;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  animation: od-note 180ms var(--out);
+}
+.od-overlay .note.left {
+  transform-origin: 100% 22px;
+}
+.od-overlay .note.right {
+  transform-origin: 0 22px;
+}
+.od-overlay .note.above {
+  transform-origin: 50% 100%;
+}
+.od-overlay .note.below {
+  transform-origin: 50% 0;
+}
+.od-overlay .note p {
+  margin: 0;
+}
+.od-overlay .note .q {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.od-overlay .nub {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #000;
+  transform: rotate(45deg);
+}
+
+[data-theme='dark'] .od-overlay .tag,
+[data-theme='dark'] .od-overlay .wait,
+[data-theme='dark'] .od-overlay .note {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+[data-theme='dark'] .od-overlay .rg.target,
+[data-theme='dark'] .od-overlay .rg.highlight {
+  box-shadow:
+    0 0 0 1.5px var(--hot),
+    0 0 0 2.5px var(--edge),
+    inset 0 0 0 1px var(--edge),
+    0 0 10px 3px var(--a),
+    0 0 34px 8px color-mix(in srgb, var(--a) 48%, transparent);
+}
+[data-theme='dark'] .od-overlay .mk {
+  opacity: 0.2;
+  animation-name: od-tint-dark;
+}
+
+@keyframes od-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes od-tint {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.17;
+  }
+}
+@keyframes od-tint-dark {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes od-note {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes od-press {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes od-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes od-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .od-overlay .cur .at {
+    animation: od-in 160ms var(--out);
+  }
+  .od-overlay .note,
+  .od-overlay .press {
+    animation: od-gone 160ms linear 120ms forwards;
+  }
+  .od-overlay .arrow .draw,
+  .od-overlay .arrow .head {
+    animation: none;
+  }
+}

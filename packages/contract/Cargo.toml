@@ -1,0 +1,39 @@
+[package]
+name = "dove-contract"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+specta.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+specta-serde.workspace = true
+specta-typescript.workspace = true
+
+[[test]]
+name = "agreement"
+path = "tests/agreement.rs"
+
+[[test]]
+name = "value-secret"
+path = "tests/value/secret.rs"
+
+[[test]]
+name = "design"
+path = "tests/design.rs"
+
+[[test]]
+name = "bindings"
+path = "tests/bindings.rs"

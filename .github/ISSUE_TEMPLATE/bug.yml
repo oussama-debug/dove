@@ -1,0 +1,27 @@
+name: Something is wrong
+description: dove did something it should not, or did not do what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked, what dove did, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: input
+    id: system
+    attributes:
+      label: macOS version
